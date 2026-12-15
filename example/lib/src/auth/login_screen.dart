@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Signs in anyone whose email looks like an email. There is no backend: the
 /// screen exists to give the tests something real to type into and press.

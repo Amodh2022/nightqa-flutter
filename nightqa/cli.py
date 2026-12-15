@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Optional
 
 from . import __version__
-from .codegen import OUT_DIR, render_test, write_tests
+from .codegen import OUT_DIR, material_library, render_test, write_tests
 from .domain import Catalog, Plan
 from .flows import load_flows
 from .indexing.catalog import build_catalog, load_catalog, save_catalog
@@ -120,6 +120,7 @@ def cmd_check(args) -> int:
         _say("No plans yet. Run `nightqa generate` first.")
         return 1
     package = project.package_name()
+    material = material_library(project.app)
     flows = {f.slug: f for f in load_flows(project.flows, project.app)}
     problems = 0
     for plan in plans:
@@ -132,7 +133,7 @@ def cmd_check(args) -> int:
             _say(f"  ✗ {plan.flow}: the flow changed since its test was generated; run `nightqa generate`")
             problems += 1
         test = project.app / OUT_DIR / f"{plan.slug}_test.dart"
-        if not test.exists() or test.read_text(encoding="utf-8") != render_test(plan, package, args.entrypoint):
+        if not test.exists() or test.read_text(encoding="utf-8") != render_test(plan, package, args.entrypoint, material):
             _say(f"  ✗ {plan.flow}: {test.relative_to(project.app)} is missing or edited by hand")
             problems += 1
         for step in drifted_steps(plan, catalog):
@@ -150,15 +151,25 @@ def cmd_check(args) -> int:
     return 0
 
 
+def _old_catalog(project: Project) -> Catalog | None:
+    return load_catalog(project.catalog_path) if project.catalog_path.exists() else None
+
+
 def _apply_repair(project: Project, plans: list[Plan], catalog: Catalog, provider,
-                  extra=None, entrypoint: str = "main.dart") -> RepairResult:
-    old_catalog = load_catalog(project.catalog_path) if project.catalog_path.exists() else None
+                  old_catalog: Catalog | None, extra=None,
+                  entrypoint: str = "main.dart") -> RepairResult:
+    """Repair `plans` in place, save the changed ones and rewrite only their tests.
+
+    `plans` may be a subset of the project's flows, so other tests are never pruned here.
+    The caller saves the new catalog once every repair is done, because later repairs
+    still need the old one to diff against.
+    """
     result = repair_plans(plans, catalog, old_catalog, provider, extra)
-    for plan in plans:
-        if plan.slug in result.changed_plans:
-            project.save_plan(plan)
-    save_catalog(catalog, project.catalog_path)
-    write_tests(project.app, plans, project.package_name(), entrypoint)
+    changed = [p for p in plans if p.slug in result.changed_plans]
+    for plan in changed:
+        project.save_plan(plan)
+    if changed:
+        write_tests(project.app, changed, project.package_name(), entrypoint, prune=False)
     return result
 
 
@@ -167,7 +178,9 @@ def cmd_repair(args) -> int:
     plans = project.load_plans()
     catalog = build_catalog(project.app)
     provider = get_provider(args.provider, args.model)
-    result = _apply_repair(project, plans, catalog, provider, entrypoint=args.entrypoint)
+    result = _apply_repair(project, plans, catalog, provider, _old_catalog(project),
+                           entrypoint=args.entrypoint)
+    save_catalog(catalog, project.catalog_path)
     for r in result.repairs:
         _say(f'  ✓ {r.flow}, step {r.step} ("{r.text}"): {r.before} → {r.after} ({r.how})')
     for u in result.unrepaired:
@@ -189,6 +202,8 @@ def cmd_run(args) -> int:
     provider = get_provider(args.provider, args.model) if args.repair else None
     results: dict[str, FlowResult] = {}
     combined = RepairResult()
+    old_catalog = _old_catalog(project) if args.repair else None
+    catalog = None
     for plan in plans:
         attempts = 0
         while True:
@@ -201,8 +216,8 @@ def cmd_run(args) -> int:
             if r.passed or not args.repair or attempts >= args.max_attempts or r.crashed:
                 break
             attempts += 1
-            catalog = build_catalog(project.app)
-            res = _apply_repair(project, [plan], catalog, provider,
+            catalog = catalog or build_catalog(project.app)
+            res = _apply_repair(project, [plan], catalog, provider, old_catalog,
                                 {plan.slug: {r.failed_step}} if r.failed_step else None,
                                 args.entrypoint)
             combined.repairs += res.repairs
@@ -211,6 +226,8 @@ def cmd_run(args) -> int:
             if not res.changed_plans:
                 break
             _say(f"  repaired {len(res.repairs)} step(s); running again")
+    if catalog is not None:
+        save_catalog(catalog, project.catalog_path)
     text = render(plans, results, combined if args.repair else None)
     _say()
     _say(text)

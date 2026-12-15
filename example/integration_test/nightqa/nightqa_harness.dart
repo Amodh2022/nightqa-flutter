@@ -3,8 +3,8 @@
 
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Runs a flow one step at a time and reports every step on stdout as a
 /// `NIGHTQA {json}` line, so NightQA knows which sentence broke and what was on

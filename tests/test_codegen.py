@@ -46,3 +46,18 @@ def test_write_tests_prunes_old_files(tmp_path):
     names = sorted(p.name for p in out.iterdir())
     assert names == ["nightqa_harness.dart", "sign_in_test.dart"]
     assert (out / "nightqa_harness.dart").read_text() == HARNESS_SOURCE
+
+
+def test_material_import_follows_the_app(tmp_path):
+    from nightqa.codegen import MATERIAL_UI, material_library
+
+    (tmp_path / "pubspec.yaml").write_text("name: my_app\ndependencies:\n  flutter:\n    sdk: flutter\n")
+    assert material_library(tmp_path) == "package:flutter/material.dart"
+    (tmp_path / "pubspec.yaml").write_text(
+        "name: my_app\ndependencies:\n  flutter:\n    sdk: flutter\n  material_ui: ^1.0.0\n")
+    assert material_library(tmp_path) == MATERIAL_UI
+    write_tests(tmp_path, [_plan()], "my_app")
+    out = tmp_path / "integration_test" / "nightqa"
+    for f in out.glob("*.dart"):
+        assert "package:flutter/material.dart" not in f.read_text()
+    assert MATERIAL_UI in (out / "nightqa_harness.dart").read_text()

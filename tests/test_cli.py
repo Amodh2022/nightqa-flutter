@@ -68,3 +68,33 @@ def test_run_repairs_and_reruns(demo, monkeypatch):
     assert len(calls) == 2  # failed, repaired, passed
     text = report.read_text()
     assert "1 of 1 flows passed" in text and "sign_in_button" in text
+
+
+def test_run_repairs_every_flow_and_keeps_other_tests(demo, monkeypatch):
+    # Regression: repairing the first flow used to prune the other tests and
+    # overwrite the old catalog that later repairs diff against.
+    app = str(demo)
+    main(["generate", "--app", app])
+    _redesign(demo)
+    out = demo / "integration_test" / "nightqa"
+    calls = []
+
+    def fake_exec(cmd, cwd, timeout):
+        path = cwd / cmd[2]
+        slug = path.name.removesuffix("_test.dart")
+        calls.append(cmd[2])
+        if not path.exists():
+            return 1, "Failed to load: Does not exist.\n"
+        if "email_field" in path.read_text():
+            return 1, ('NIGHTQA {"flow":"%s","event":"step","index":1,"status":"fail",'
+                       '"error":"nothing on screen matches"}\n' % slug)
+        return 0, 'NIGHTQA {"flow":"%s","event":"done"}\n' % slug
+
+    monkeypatch.setattr(runner, "_exec", fake_exec)
+    monkeypatch.setattr(runner.shutil, "which", lambda _: "/usr/bin/flutter")
+    before = sorted(p.name for p in out.glob("*_test.dart"))
+    code = main(["run", "--app", app, "--repair", "--report", str(demo / "run.md")])
+    assert code == 0, (demo / "run.md").read_text()
+    assert sorted(p.name for p in out.glob("*_test.dart")) == before
+    assert len(calls) == 2 * len(before)  # each flow fails once, then passes
+    assert main(["check", "--app", app]) == 0

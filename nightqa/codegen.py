@@ -6,6 +6,7 @@ for the same plan, so CI can check that committed tests are up to date.
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from .domain import Finder, Plan, Step
@@ -64,16 +65,40 @@ def action_code(step: Step) -> str:
     raise ValueError(f"unknown action {a}")
 
 
-def render_test(plan: Plan, package: str, entrypoint: str = "main.dart") -> str:
+FLUTTER_MATERIAL = "package:flutter/material.dart"
+MATERIAL_UI = "package:material_ui/material_ui.dart"
+
+
+def material_library(app_dir: Path) -> str:
+    """The Material import the app itself uses.
+
+    Newer Flutter releases move Material into the `material_ui` package and mark
+    `package:flutter/material.dart` deprecated, so generated code follows the app.
+    """
+    pubspec = app_dir / "pubspec.yaml"
+    if pubspec.is_file() and re.search(r"(?m)^\s+material_ui\s*:", pubspec.read_text(encoding="utf-8")):
+        return MATERIAL_UI
+    return FLUTTER_MATERIAL
+
+
+def harness_source(material: str = FLUTTER_MATERIAL) -> str:
+    block = f"import '{FLUTTER_MATERIAL}';\nimport 'package:flutter_test/flutter_test.dart';\n"
+    lines = sorted([f"import '{material}';", "import 'package:flutter_test/flutter_test.dart';"])
+    return HARNESS_SOURCE.replace(block, "\n".join(lines) + "\n")
+
+
+def render_test(plan: Plan, package: str, entrypoint: str = "main.dart",
+                material: str = FLUTTER_MATERIAL) -> str:
     uses_material = any(s.finder and s.finder.kind in ("key", "field") for s in plan.steps)
     imports = []
     if uses_material:
-        imports.append("import 'package:flutter/material.dart';")
+        imports.append(f"import '{material}';")
     imports += [
         "import 'package:flutter_test/flutter_test.dart';",
         "import 'package:integration_test/integration_test.dart';",
         f"import 'package:{package}/{entrypoint}' as app;",
     ]
+    imports.sort(key=lambda line: line.split("'")[1])  # keeps directives_ordering happy
     body = []
     for step in plan.steps:
         target = step.finder.describe() if step.finder else ""
@@ -268,14 +293,16 @@ class NightQA {
 
 
 def write_tests(app_dir: Path, plans: list[Plan], package: str,
-                entrypoint: str = "main.dart", prune: bool = True) -> list[Path]:
+                entrypoint: str = "main.dart", prune: bool = True,
+                material: str | None = None) -> list[Path]:
+    material = material or material_library(app_dir)
     out = app_dir / OUT_DIR
     out.mkdir(parents=True, exist_ok=True)
     written = [out / HARNESS]
-    _write_if_changed(out / HARNESS, HARNESS_SOURCE)
+    _write_if_changed(out / HARNESS, harness_source(material))
     for plan in plans:
         path = out / f"{plan.slug}_test.dart"
-        _write_if_changed(path, render_test(plan, package, entrypoint))
+        _write_if_changed(path, render_test(plan, package, entrypoint, material))
         written.append(path)
     if prune:
         keep = {p.name for p in written}

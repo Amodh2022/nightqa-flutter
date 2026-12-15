@@ -1,0 +1,20 @@
+name: probe
+on: push
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: |
+          flutter --version
+          flutter create --platforms=linux probe_app
+          cd probe_app
+          flutter pub add material_ui || echo "PUB ADD FAILED"
+          grep -n material_ui pubspec.yaml || true
+          grep -rn "^import" lib test || true
+          sed -i "s#package:flutter/material.dart#package:material_ui/material_ui.dart#" lib/main.dart test/widget_test.dart
+          flutter analyze --fatal-infos && echo "ANALYZE OK"
+          ls ~/.pub-cache/hosted/pub.dev/ | grep -i material || true
+          cat ~/.pub-cache/hosted/pub.dev/material_ui*/lib/material_ui.dart | head -30 || true

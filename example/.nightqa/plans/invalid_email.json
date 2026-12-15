@@ -1,0 +1,87 @@
+{
+  "flow": "Reject a bad email",
+  "slug": "invalid_email",
+  "source": "flows/invalid_email.md",
+  "planner": "rules",
+  "flow_hash": "cbc7285154564775",
+  "steps": [
+    {
+      "index": 1,
+      "text": "Enter \"not-an-email\" in the email field",
+      "action": "enter_text",
+      "finder": {
+        "kind": "key",
+        "value": "email_field"
+      },
+      "value": "not-an-email",
+      "element": {
+        "id": "e3",
+        "widget": "TextField",
+        "file": "lib/src/auth/login_screen.dart",
+        "line": 55,
+        "key": "email_field",
+        "hint": "Email"
+      }
+    },
+    {
+      "index": 2,
+      "text": "Enter \"hunter22\" in the password field",
+      "action": "enter_text",
+      "finder": {
+        "kind": "key",
+        "value": "password_field"
+      },
+      "value": "hunter22",
+      "element": {
+        "id": "e4",
+        "widget": "TextField",
+        "file": "lib/src/auth/login_screen.dart",
+        "line": 65,
+        "key": "password_field",
+        "hint": "Password"
+      }
+    },
+    {
+      "index": 3,
+      "text": "Tap the Log in button",
+      "action": "tap",
+      "finder": {
+        "kind": "key",
+        "value": "login_button"
+      },
+      "element": {
+        "id": "e6",
+        "widget": "FilledButton",
+        "file": "lib/src/auth/login_screen.dart",
+        "line": 84,
+        "key": "login_button",
+        "text": "Log in"
+      }
+    },
+    {
+      "index": 4,
+      "text": "I should see \"Enter a valid email address\"",
+      "action": "expect_visible",
+      "finder": {
+        "kind": "text",
+        "value": "Enter a valid email address"
+      }
+    },
+    {
+      "index": 5,
+      "text": "I should not see \"Your tasks\"",
+      "action": "expect_absent",
+      "finder": {
+        "kind": "text",
+        "value": "Your tasks"
+      },
+      "element": {
+        "id": "e14",
+        "widget": "Text",
+        "file": "lib/src/tasks/tasks_screen.dart",
+        "line": 30,
+        "text": "Your tasks"
+      }
+    }
+  ]
+}

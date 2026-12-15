@@ -1,0 +1,158 @@
+{
+  "elements": [
+    {
+      "id": "e1",
+      "widget": "Text",
+      "file": "lib/src/auth/login_screen.dart",
+      "line": 51,
+      "text": "Welcome back"
+    },
+    {
+      "id": "e2",
+      "widget": "Text",
+      "file": "lib/src/auth/login_screen.dart",
+      "line": 53,
+      "text": "Sign in to see your tasks."
+    },
+    {
+      "id": "e3",
+      "widget": "TextField",
+      "file": "lib/src/auth/login_screen.dart",
+      "line": 55,
+      "key": "email_field",
+      "hint": "Email"
+    },
+    {
+      "id": "e4",
+      "widget": "TextField",
+      "file": "lib/src/auth/login_screen.dart",
+      "line": 65,
+      "key": "password_field",
+      "hint": "Password"
+    },
+    {
+      "id": "e5",
+      "widget": "Text",
+      "file": "lib/src/auth/login_screen.dart",
+      "line": 77,
+      "key": "login_error"
+    },
+    {
+      "id": "e6",
+      "widget": "FilledButton",
+      "file": "lib/src/auth/login_screen.dart",
+      "line": 84,
+      "key": "login_button",
+      "text": "Log in"
+    },
+    {
+      "id": "e7",
+      "widget": "Text",
+      "file": "lib/src/auth/login_screen.dart",
+      "line": 87,
+      "text": "Log in",
+      "parent": "e6"
+    },
+    {
+      "id": "e8",
+      "widget": "Text",
+      "file": "lib/src/tasks/add_task_dialog.dart",
+      "line": 25,
+      "text": "New task"
+    },
+    {
+      "id": "e9",
+      "widget": "TextField",
+      "file": "lib/src/tasks/add_task_dialog.dart",
+      "line": 26,
+      "key": "task_title_field",
+      "hint": "What needs doing?"
+    },
+    {
+      "id": "e10",
+      "widget": "TextButton",
+      "file": "lib/src/tasks/add_task_dialog.dart",
+      "line": 34,
+      "key": "cancel_task_button",
+      "text": "Cancel"
+    },
+    {
+      "id": "e11",
+      "widget": "Text",
+      "file": "lib/src/tasks/add_task_dialog.dart",
+      "line": 37,
+      "text": "Cancel",
+      "parent": "e10"
+    },
+    {
+      "id": "e12",
+      "widget": "FilledButton",
+      "file": "lib/src/tasks/add_task_dialog.dart",
+      "line": 39,
+      "key": "save_task_button",
+      "text": "Save"
+    },
+    {
+      "id": "e13",
+      "widget": "Text",
+      "file": "lib/src/tasks/add_task_dialog.dart",
+      "line": 42,
+      "text": "Save",
+      "parent": "e12"
+    },
+    {
+      "id": "e14",
+      "widget": "Text",
+      "file": "lib/src/tasks/tasks_screen.dart",
+      "line": 30,
+      "text": "Your tasks"
+    },
+    {
+      "id": "e15",
+      "widget": "IconButton",
+      "file": "lib/src/tasks/tasks_screen.dart",
+      "line": 32,
+      "key": "clear_completed_button",
+      "tooltip": "Clear completed"
+    },
+    {
+      "id": "e16",
+      "widget": "IconButton",
+      "file": "lib/src/tasks/tasks_screen.dart",
+      "line": 38,
+      "key": "sign_out_button",
+      "tooltip": "Sign out"
+    },
+    {
+      "id": "e17",
+      "widget": "Text",
+      "file": "lib/src/tasks/tasks_screen.dart",
+      "line": 52,
+      "key": "empty_state",
+      "text": "Nothing to do. Add a task with +"
+    },
+    {
+      "id": "e18",
+      "widget": "Text",
+      "file": "lib/src/tasks/tasks_screen.dart",
+      "line": 62,
+      "text": "Signed in as …",
+      "dynamic": true
+    },
+    {
+      "id": "e19",
+      "widget": "CheckboxListTile",
+      "file": "lib/src/tasks/tasks_screen.dart",
+      "line": 65,
+      "dynamic": true
+    },
+    {
+      "id": "e20",
+      "widget": "FloatingActionButton",
+      "file": "lib/src/tasks/tasks_screen.dart",
+      "line": 83,
+      "key": "add_task_button",
+      "tooltip": "Add task"
+    }
+  ]
+}

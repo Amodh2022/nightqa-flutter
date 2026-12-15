@@ -1,0 +1,94 @@
+name: NightQA
+description: Turn plain-English user flows into Flutter integration tests, check them, run them and repair them when the UI changes.
+author: Amodh Nadiger
+branding:
+  icon: moon
+  color: purple
+
+inputs:
+  command:
+    description: "check, generate, repair or run"
+    default: check
+  app-path:
+    description: Flutter project directory
+    default: "."
+  flows:
+    description: Flows directory (default <app-path>/flows)
+    default: ""
+  device:
+    description: Flutter device for `run`, for example linux or emulator-5554
+    default: ""
+  repair:
+    description: With `run`, repair and rerun a failing flow
+    default: "false"
+  provider:
+    description: "Planner: rules (offline), anthropic or openai"
+    default: rules
+  model:
+    description: Model name for the provider
+    default: ""
+  api-key:
+    description: API key for the provider. Pass it from a secret.
+    default: ""
+  base-url:
+    description: Base URL for an OpenAI-compatible endpoint
+    default: ""
+  report:
+    description: Where to write the markdown report
+    default: nightqa-report.md
+  python-version:
+    description: Python used to run NightQA
+    default: "3.12"
+
+outputs:
+  report:
+    description: Path of the markdown report, when the command writes one
+    value: ${{ steps.nightqa.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install NightQA
+      shell: bash
+      env:
+        PROVIDER: ${{ inputs.provider }}
+      run: |
+        extras=""
+        if [ "$PROVIDER" = "anthropic" ]; then extras="[anthropic]"; fi
+        python -m pip install --quiet "${GITHUB_ACTION_PATH}${extras}"
+
+    - name: Run NightQA
+      id: nightqa
+      shell: bash
+      # Inputs reach the script through env, never pasted into it.
+      env:
+        COMMAND: ${{ inputs.command }}
+        APP: ${{ inputs.app-path }}
+        FLOWS: ${{ inputs.flows }}
+        DEVICE: ${{ inputs.device }}
+        REPAIR: ${{ inputs.repair }}
+        REPORT: ${{ inputs.report }}
+        NIGHTQA_PROVIDER: ${{ inputs.provider }}
+        NIGHTQA_MODEL: ${{ inputs.model }}
+        NIGHTQA_API_KEY: ${{ inputs.api-key }}
+        NIGHTQA_BASE_URL: ${{ inputs.base-url }}
+      run: |
+        case "$COMMAND" in check|generate|repair|run) ;; *) echo "unknown command: $COMMAND"; exit 2;; esac
+        args=("$COMMAND" --app "$APP")
+        if [ -n "$FLOWS" ]; then args+=(--flows "$FLOWS"); fi
+        if [ "$COMMAND" = "run" ] || [ "$COMMAND" = "repair" ]; then
+          args+=(--report "$REPORT")
+          echo "report=$REPORT" >> "$GITHUB_OUTPUT"
+        fi
+        if [ "$COMMAND" = "run" ]; then
+          if [ -n "$DEVICE" ]; then args+=(--device "$DEVICE"); fi
+          if [ "$REPAIR" = "true" ]; then args+=(--repair); fi
+          if [ "$RUNNER_OS" = "Linux" ] && [ "$DEVICE" = "linux" ] && command -v xvfb-run >/dev/null; then
+            exec xvfb-run -a nightqa "${args[@]}"
+          fi
+        fi
+        nightqa "${args[@]}"

@@ -1,0 +1,61 @@
+[project]
+name = "nightqa"
+version = "0.1.0"
+description = "Write Flutter integration tests from plain-English user flows, and repair them when the UI changes"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Amodh Nadiger" }]
+keywords = ["flutter", "testing", "integration-test", "qa", "llm", "agent", "mcp"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Software Development :: Quality Assurance",
+]
+# No runtime dependencies: the offline planner, the code generator and the
+# repairer are standard library only. Models are optional extras.
+dependencies = []
+
+[project.optional-dependencies]
+anthropic = ["anthropic>=0.70"]
+live = ["flutter-bridge-mcp>=0.1.1"]
+test = ["pytest>=7"]
+dev = ["pytest>=7", "ruff>=0.6"]
+
+[project.urls]
+Homepage = "https://github.com/Amodh2022/nightqa-flutter"
+Repository = "https://github.com/Amodh2022/nightqa-flutter"
+Issues = "https://github.com/Amodh2022/nightqa-flutter/issues"
+
+[project.scripts]
+nightqa = "nightqa.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["nightqa"]
+
+[tool.hatch.build.targets.sdist]
+include = ["nightqa", "tests", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+# Lets the suite run straight from a clone, without an editable install first.
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+ignore = ["E501"]

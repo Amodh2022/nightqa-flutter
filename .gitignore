@@ -1,0 +1,26 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+.env
+reports/
+
+# Flutter
+example/.dart_tool/
+example/build/
+example/.flutter-plugins
+example/.flutter-plugins-dependencies
+example/pubspec.lock
+# Platform folders are created in CI with `flutter create --platforms=linux .`
+example/linux/
+example/android/
+example/ios/
+example/macos/
+example/windows/
+example/web/
+example/.metadata
+example/test/widget_test.dart
